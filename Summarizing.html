@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AP Physics Unit 1 — Interactive Study Hub</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --primary: #38bdf8;
+      --accent: #a855f7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--surface-light);
+      padding: 28px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    header p { color: var(--muted); font-size: 0.95rem; }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.92);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--surface-light);
+      backdrop-filter: blur(8px);
+    }
+
+    nav button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--surface-light);
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    nav button:hover { border-color: var(--primary); color: var(--primary); }
+    nav button.active {
+      background: var(--primary);
+      color: #0f172a;
+      border-color: var(--primary);
+    }
+
+    main { max-width: 980px; margin: 28px auto; padding: 0 18px; }
+
+    .section { display: none; animation: fadeIn 0.3s ease; }
+    .section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--surface-light);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    h2 { color: var(--primary); margin-bottom: 12px; font-size: 1.45rem; }
+    h3 { color: #e2e8f0; margin-bottom: 10px; font-size: 1.1rem; }
+    p { margin-bottom: 12px; color: #cbd5e1; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .pill-container { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .pill {
+      background: var(--surface-light);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+      border: 2px solid transparent;
+      transition: 0.2s;
+    }
+    .pill:hover { border-color: var(--primary); }
+    .pill.selected { border-color: var(--warning); background: #475569; }
+
+    .drop-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+    .zone {
+      background: #0f172a;
+      border: 2px dashed var(--surface-light);
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 150px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .zone:hover { border-color: var(--primary); }
+    .zone h4 { text-align: center; margin-bottom: 10px; color: var(--primary); }
+
+    .tag-correct { display: inline-block; background: rgba(34, 197, 94, 0.2); border: 1px solid var(--success); color: #86efac; padding: 5px 10px; border-radius: 6px; margin: 4px; font-size: 0.88rem; }
+
+    canvas {
+      background: #0f172a;
+      border-radius: 12px;
+      border: 1px solid var(--surface-light);
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .control-group { margin-bottom: 14px; }
+    .control-group label { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+    input[type="number"], select {
+      background: #0f172a;
+      border: 1px solid var(--surface-light);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      width: 100%;
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+      margin-top: 8px;
+      transition: 0.2s;
+    }
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface-light); color: var(--text); }
+
+    .formula-box {
+      background: #0f172a;
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      margin: 10px 0;
+      color: #e9d5ff;
+    }
+
+    .result-box {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--primary);
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 14px;
+      font-size: 0.95rem;
+    }
+
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #0f172a;
+      border: 1px solid var(--surface-light);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+    .quiz-option:hover { border-color: var(--primary); }
+    .quiz-option.correct { background: rgba(34, 197, 94, 0.25); border-color: var(--success); }
+    .quiz-option.wrong { background: rgba(239, 68, 68, 0.25); border-color: var(--danger); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(168, 85, 247, 0.25);
+      color: #d8b4fe;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>AP Physics Unit 1: Interactive Study Lab</h1>
+  <p>Scalars & Vectors • 2D Vector Math • Motion Graphs • Calculus Ladder • Kinematics</p>
+</header>
+
+<nav id="nav-bar">
+  <button class="active" onclick="showTab('sec1', this)">1. Scalars vs Vectors</button>
+  <button onclick="showTab('sec2', this)">2. Vector Lab (2D)</button>
+  <button onclick="showTab('sec3', this)">3. Motion & Graphs</button>
+  <button onclick="showTab('sec4', this)">4. Calculus Ladder</button>
+  <button onclick="showTab('sec5', this)">5. Kinematics Solver</button>
+  <button onclick="showTab('sec6', this)">6. Exam Quiz</button>
+</nav>
+
+<main>
+  <!-- SECTION 1: SCALARS VS VECTORS -->
+  <section id="sec1" class="section active">
+    <div class="card">
+      <span class="badge">SECTION 1.1</span>
+      <h2>Scalars vs. Vectors — Quick Concept</h2>
+      <div class="grid-2">
+        <div class="formula-box">
+          <strong>SCALAR = Size (Magnitude) Only</strong><br>
+          Just a number + unit. Direction does NOT matter.<br>
+          <em>Ex: 50 m, 60 km/h, 5 kg, 25°C</em>
+        </div>
+        <div class="formula-box" style="border-left-color: var(--primary);">
+          <strong>VECTOR = Size + Direction</strong><br>
+          Needs both magnitude and where it points.<br>
+          <em>Ex: 50 m North, 20 m/s East, 9.81 m/s² Down</em>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Interactive Mini-Game: Sort the Quantities</h3>
+      <p>Click a quantity below to select it, then click either the <strong>Scalar Box</strong> or <strong>Vector Box</strong> to sort it!</p>
+      <div id="sort-bank" class="pill-container"></div>
+      <p id="sort-feedback" style="font-weight: 600; min-height: 24px;"></p>
+
+      <div class="drop-zones">
+        <div class="zone" onclick="placeItem('scalar')">
+          <h4>SCALARS (Size Only)</h4>
+          <div id="scalar-list"></div>
+        </div>
+        <div class="zone" onclick="placeItem('vector')">
+          <h4>VECTORS (Size + Direction)</h4>
+          <div id="vector-list"></div>
+        </div>
+      </div>
+      <button class="btn btn-secondary" onclick="resetSortGame()" style="margin-top:14px;">Reset Game</button>
+    </div>
+  </section>
+
+  <!-- SECTION 2: 2D VECTOR LAB -->
+  <section id="sec2" class="section">
+    <div class="card">
+      <span class="badge">SECTION 1.1 — VISUALIZER</span>
+      <h2>Interactive 2D Vector Breaker</h2>
+      <p>Drag the sliders to change the vector's magnitude and angle. Watch how it breaks into horizontal ($V_x$) and vertical ($V_y$) components across all 4 quadrants!</p>
+      <div class="grid-2" style="align-items: center;">
+        <div>
+          <div class="control-group">
+            <label><span>Magnitude ($V$):</span> <span id="mag-val">100</span></label>
+            <input type="range" id="vec-mag" min="10" max="140" value="100" oninput="drawVectorLab()" />
+          </div>
+          <div class="control-group">
+            <label><span>Standard Angle ($\theta$ from $+x$):</span> <span id="ang-val">37°</span></label>
+            <input type="range" id="vec-ang" min="0" max="360" value="37" oninput="drawVectorLab()" />
+          </div>
+          <div class="result-box" id="vec-readout"></div>
+        </div>
+        <div>
+          <canvas id="vecCanvas" width="380" height="380"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2D Vector Addition Calculator ($\vec{R} = \vec{A} + \vec{B}$)</h3>
+      <p>Enter two vectors using standard angles (0° = East, 90° = North, 180° = West, 270° = South):</p>
+      <div class="grid-2">
+        <div>
+          <label>Vector A Magnitude:</label>
+          <input type="number" id="a-mag" value="225" />
+          <label style="margin-top:8px; display:block;">Vector A Standard Angle (°):</label>
+          <input type="number" id="a-ang" value="140" />
+        </div>
+        <div>
+          <label>Vector B Magnitude:</label>
+          <input type="number" id="b-mag" value="130" />
+          <label style="margin-top:8px; display:block;">Vector B Standard Angle (°):</label>
+          <input type="number" id="b-ang" value="212" />
+        </div>
+      </div>
+      <button class="btn" onclick="calcVectorSum()">Add Vectors ($\vec{A} + \vec{B}$)</button>
+      <button class="btn btn-secondary" onclick="calcVectorSub()">Subtract Vectors ($\vec{A} - \vec{B}$)</button>
+      <div class="result-box" id="sum-result">Click a button above to see step-by-step components and resultant.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: MOTION & GRAPHS -->
+  <section id="sec3" class="section">
+    <div class="card">
+      <span class="badge">SECTION 1.2</span>
+      <h2>Position vs. Time ($x$-$t$) Graph Explorer</h2>
+      <p><strong>Key Exam Rule:</strong> The <em>slope</em> of a Position-Time graph equals <strong>Average Velocity</strong> ($v_{av} = \frac{x_2 - x_1}{t_2 - t_1}$). Adjust the two points below to see the secant line slope change!</p>
+      <div class="grid-2" style="align-items: center;">
+        <div>
+          <div class="control-group">
+            <label><span>Point A Time ($t_1$):</span> <span id="t1-lbl">1 s</span></label>
+            <input type="range" id="t1-slider" min="0" max="4" step="1" value="1" oninput="updateGraph()" />
+          </div>
+          <div class="control-group">
+            <label><span>Point B Time ($t_2$):</span> <span id="t2-lbl">4 s</span></label>
+            <input type="range" id="t2-slider" min="1" max="5" step="1" value="4" oninput="updateGraph()" />
+          </div>
+          <p style="font-size:0.88rem; color:var(--muted);">Curve equation modeled: $x(t) = t^2 + 2t + 1$</p>
+          <div class="result-box" id="graph-readout"></div>
+        </div>
+        <div>
+          <canvas id="graphCanvas" width="380" height="320"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Graph Cheat Sheet</h3>
+      <div class="grid-2">
+        <div class="formula-box">
+          <strong>Position-Time ($x$-$t$) Graph</strong><br>
+          • Slope = Velocity<br>
+          • Flat horizontal line = Stopped ($v = 0$)<br>
+          • Curved line = Changing velocity (accelerating)
+        </div>
+        <div class="formula-box" style="border-left-color: var(--success);">
+          <strong>Velocity-Time ($v$-$t$) Graph</strong><br>
+          • Slope = Acceleration<br>
+          • Area under curve = Displacement ($\Delta x$)<br>
+          • Crossing $t$-axis = Reversing direction
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: CALCULUS LADDER -->
+  <section id="sec4" class="section">
+    <div class="card">
+      <span class="badge">CALCULUS IN PHYSICS</span>
+      <h2>The Derivative & Integral Ladder</h2>
+      <p>Use the Power Rule to climb up or down between Position $x(t)$, Velocity $v(t)$, and Acceleration $a(t)$.</p>
+      <div class="grid-2">
+        <div class="formula-box">
+          <strong>GOING DOWN (Derivative $\frac{d}{dt}$)</strong><br>
+          $x(t) \rightarrow v(t) \rightarrow a(t)$<br>
+          Rule: $t^n \rightarrow n \cdot t^{n-1}$<br>
+          <em>Ex: $3t^2 + 2t + 5 \rightarrow 6t + 2$</em>
+        </div>
+        <div class="formula-box" style="border-left-color: var(--warning);">
+          <strong>GOING UP (Integral $\int dt$)</strong><br>
+          $a(t) \rightarrow v(t) \rightarrow \Delta x$<br>
+          Rule: $t^n \rightarrow \frac{t^{n+1}}{n+1} + C$<br>
+          <em>Ex: $\int 6t \, dt = 3t^2 + C$</em>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Interactive Polynomial Motion Machine</h3>
+      <p>Build a position function $x(t) = At^3 + Bt^2 + Ct + D$ and test it at any time $t$:</p>
+      <div class="grid-2">
+        <div>
+          <label>Coefficient $A$ (for $t^3$):</label>
+          <input type="number" id="calc-a" value="1" oninput="updateCalculus()" />
+          <label style="margin-top:8px; display:block;">Coefficient $B$ (for $t^2$):</label>
+          <input type="number" id="calc-b" value="-3" oninput="updateCalculus()" />
+        </div>
+        <div>
+          <label>Coefficient $C$ (for $t$):</label>
+          <input type="number" id="calc-c" value="2" oninput="updateCalculus()" />
+          <label style="margin-top:8px; display:block;">Evaluate at Time $t$ (seconds):</label>
+          <input type="number" id="calc-t" value="2" oninput="updateCalculus()" />
+        </div>
+      </div>
+      <div class="result-box" id="calc-output"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: KINEMATICS SOLVER -->
+  <section id="sec5" class="section">
+    <div class="card">
+      <span class="badge">CONSTANT ACCELERATION</span>
+      <h2>Smart Kinematics Equation Picker</h2>
+      <p>Select which variable is <strong>NOT given and NOT needed</strong> in your word problem—the solver will pick the right formula and calculate your answer!</p>
+
+      <div class="control-group">
+        <label>Which variable is missing from your problem?</label>
+        <select id="kin-missing" onchange="renderKinInputs()">
+          <option value="x">Displacement ($x$) is missing $\rightarrow$ Use $v_f = v_i + at$</option>
+          <option value="vf">Final Velocity ($v_f$) is missing $\rightarrow$ Use $x = v_i t + \frac{1}{2}at^2$</option>
+          <option value="t">Time ($t$) is missing $\rightarrow$ Use $v_f^2 = v_i^2 + 2ax$</option>
+          <option value="a">Acceleration ($a$) is missing $\rightarrow$ Use $x = \frac{v_i + v_f}{2} \cdot t$</option>
+        </select>
+      </div>
+
+      <div id="kin-inputs" class="grid-2"></div>
+      <button class="btn" onclick="solveKinematics()">Calculate Missing Value</button>
+      <div class="result-box" id="kin-result">Enter your known values above and click Calculate.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: QUIZ -->
+  <section id="sec6" class="section">
+    <div class="card">
+      <span class="badge">SELF-CHECK</span>
+      <h2>AP Physics Unit 1 Practice Quiz</h2>
+      <p id="quiz-progress">Question 1 of 5</p>
+      <h3 id="quiz-question" style="margin: 14px 0;"></h3>
+      <div id="quiz-options"></div>
+      <div id="quiz-feedback" style="margin-top: 12px; font-weight: 600;"></div>
+      <button class="btn" id="next-q-btn" onclick="nextQuestion()" style="display:none;">Next Question</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  // --- NAVIGATION ---
+  function showTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    if (id === 'sec2') drawVectorLab();
+    if (id === 'sec3') updateGraph();
+    if (id === 'sec4') updateCalculus();
+  }
+
+  // --- SECTION 1: SORTING GAME ---
+  const quantities = [
+    { name: "Distance (50 m)", type: "scalar" },
+    { name: "Displacement (50 m North)", type: "vector" },
+    { name: "Speed (60 km/h)", type: "scalar" },
+    { name: "Velocity (20 m/s East)", type: "vector" },
+    { name: "Mass (70 kg)", type: "scalar" },
+    { name: "Acceleration (-9.81 m/s²)", type: "vector" },
+    { name: "Temperature (32°C)", type: "scalar" },
+    { name: "Force (15 N Left)", type: "vector" }
+  ];
+  let selectedItem = null;
+
+  function initSortGame() {
+    const bank = document.getElementById('sort-bank');
+    bank.innerHTML = '';
+    quantities.forEach((q, idx) => {
+      const div = document.createElement('div');
+      div.className = 'pill';
+      div.textContent = q.name;
+      div.id = 'item-' + idx;
+      div.onclick = () => selectPill(idx);
+      bank.appendChild(div);
+    });
+  }
+
+  function selectPill(idx) {
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('selected'));
+    selectedItem = idx;
+    document.getElementById('item-' + idx).classList.add('selected');
+    document.getElementById('sort-feedback').textContent = `Selected "${quantities[idx].name}" — now click Scalar or Vector box!`;
+    document.getElementById('sort-feedback').style.color = '#38bdf8';
+  }
+
+  function placeItem(zoneType) {
+    if (selectedItem === null) return;
+    const item = quantities[selectedItem];
+    const fb = document.getElementById('sort-feedback');
+    if (item.type === zoneType) {
+      const tag = document.createElement('span');
+      tag.className = 'tag-correct';
+      tag.textContent = item.name;
+      document.getElementById(zoneType + '-list').appendChild(tag);
+      document.getElementById('item-' + selectedItem).style.display = 'none';
+      fb.textContent = `Correct! ${item.name} is a ${zoneType}.`;
+      fb.style.color = '#22c55e';
+      selectedItem = null;
+    } else {
+      fb.textContent = `Not quite! Ask yourself: does "${item.name}" tell you WHICH WAY it points?`;
+      fb.style.color = '#ef4444';
+    }
+  }
+
+  function resetSortGame() {
+    selectedItem = null;
+    document.getElementById('scalar-list').innerHTML = '';
+    document.getElementById('vector-list').innerHTML = '';
+    document.getElementById('sort-feedback').textContent = '';
+    initSortGame();
+  }
+
+  // --- SECTION 2: VECTOR LAB ---
+  function drawVectorLab() {
+    const mag = parseFloat(document.getElementById('vec-mag').value);
+    const ang = parseFloat(document.getElementById('vec-ang').value);
+    document.getElementById('mag-val').textContent = mag + ' units';
+    document.getElementById('ang-val').textContent = ang + '°';
+
+    const rad = ang * Math.PI / 180;
+    const vx = mag * Math.cos(rad);
+    const vy = mag * Math.sin(rad);
+
+    const canvas = document.getElementById('vecCanvas');
+    const ctx = canvas.getContext('2d');
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Grid
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1;
+    for (let i = 20; i < canvas.width; i += 20) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(canvas.width, i); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(canvas.width, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, canvas.height); ctx.stroke();
+
+    const endX = cx + vx;
+    const endY = cy - vy;
+
+    // Vx component (horizontal)
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(endX, cy); ctx.stroke();
+
+    // Vy component (vertical)
+    ctx.strokeStyle = '#f59e0b';
+    ctx.beginPath(); ctx.moveTo(endX, cy); ctx.lineTo(endX, endY); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Main Vector
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(endX, endY); ctx.stroke();
+
+    // Tip dot
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(endX, endY, 5, 0, Math.PI * 2); ctx.fill();
+
+    let quad = "Quadrant I (+, +)";
+    if (ang > 90 && ang < 180) quad = "Quadrant II (-, +)";
+    else if (ang > 180 && ang < 270) quad = "Quadrant III (-, -)";
+    else if (ang > 270 && ang < 360) quad = "Quadrant IV (+, -)";
+
+    document.getElementById('vec-readout').innerHTML = `
+      <strong>Location:</strong> ${quad}<br>
+      <span style="color:#86efac;"><strong>Horizontal ($V_x$):</strong> ${mag} cos(${ang}°) = <strong>${vx.toFixed(1)}</strong></span><br>
+      <span style="color:#fcd34d;"><strong>Vertical ($V_y$):</strong> ${mag} sin(${ang}°) = <strong>${vy.toFixed(1)}</strong></span><br>
+      <strong>Component Form:</strong> ${vx.toFixed(1)}i + (${vy.toFixed(1)})j
+    `;
+  }
+
+  function calcVectorSum() { runVectorOp(1); }
+  function calcVectorSub() { runVectorOp(-1); }
+
+  function runVectorOp(sign) {
+    const aM = parseFloat(document.getElementById('a-mag').value);
+    const aA = parseFloat(document.getElementById('a-ang').value) * Math.PI / 180;
+    const bM = parseFloat(document.getElementById('b-mag').value);
+    const bA = parseFloat(document.getElementById('b-ang').value) * Math.PI / 180;
+
+    const ax = aM * Math.cos(aA), ay = aM * Math.sin(aA);
+    const bx = bM * Math.cos(bA), by = bM * Math.sin(bA);
+
+    const rx = ax + sign * bx;
+    const ry = ay + sign * by;
+    const rMag = Math.hypot(rx, ry);
+    let rAng = Math.atan2(ry, rx) * 180 / Math.PI;
+    if (rAng < 0) rAng += 360;
+
+    const opLabel = sign === 1 ? "A + B" : "A - B";
+    document.getElementById('sum-result').innerHTML = `
+      <strong>Step 1 (Components):</strong> A = (${ax.toFixed(1)}, ${ay.toFixed(1)}) | B = (${bx.toFixed(1)}, ${by.toFixed(1)})<br>
+      <strong>Step 2 (${opLabel}):</strong> R<sub>x</sub> = ${rx.toFixed(1)}, R<sub>y</sub> = ${ry.toFixed(1)}<br>
+      <strong>Step 3 (Resultant):</strong> Magnitude = <strong>${rMag.toFixed(1)}</strong> at Standard Angle = <strong>${rAng.toFixed(1)}°</strong>
+    `;
+  }
+
+  // --- SECTION 3: POSITION-TIME GRAPH ---
+  function updateGraph() {
+    let t1 = parseInt(document.getElementById('t1-slider').value);
+    let t2 = parseInt(document.getElementById('t2-slider').value);
+    if (t2 <= t1) { t2 = t1 + 1; document.getElementById('t2-slider').value = t2; }
+
+    document.getElementById('t1-lbl').textContent = t1 + ' s';
+    document.getElementById('t2-lbl').textContent = t2 + ' s';
+
+    const f = t => t * t + 2 * t + 1;
+    const x1 = f(t1), x2 = f(t2);
+    const vAvg = (x2 - x1) / (t2 - t1);
+
+    const canvas = document.getElementById('graphCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const pad = 40;
+    const w = canvas.width - pad * 2;
+    const h = canvas.height - pad * 2;
+
+    // Axes
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad, pad); ctx.lineTo(pad, pad + h); ctx.lineTo(pad + w, pad + h);
+    ctx.stroke();
+
+    const toX = t => pad + (t / 5) * w;
+    const toY = x => pad + h - (x / 40) * h;
+
+    // Curve
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let t = 0; t <= 5; t += 0.1) {
+      const px = toX(t), py = toY(f(t));
+      if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Secant line
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(toX(t1), toY(x1));
+    ctx.lineTo(toX(t2), toY(x2));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Points
+    [[t1, x1], [t2, x2]].forEach(([t, x]) => {
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(toX(t), toY(x), 6, 0, Math.PI * 2); ctx.fill();
+    });
+
+    document.getElementById('graph-readout').innerHTML = `
+      <strong>Point A:</strong> (${t1} s, ${x1} m) &nbsp;|&nbsp; <strong>Point B:</strong> (${t2} s, ${x2} m)<br>
+      <strong>Displacement ($\Delta x$):</strong> ${x2} - ${x1} = ${x2 - x1} m<br>
+      <strong>Secant Slope ($v_{av}$):</strong> ${x2 - x1} m / ${t2 - t1} s = <strong>${vAvg.toFixed(2)} m/s</strong>
+    `;
+  }
+
+  // --- SECTION 4: CALCULUS ---
+  function updateCalculus() {
+    const A = parseFloat(document.getElementById('calc-a').value) || 0;
+    const B = parseFloat(document.getElementById('calc-b').value) || 0;
+    const C = parseFloat(document.getElementById('calc-c').value) || 0;
+    const t = parseFloat(document.getElementById('calc-t').value) || 0;
+
+    const pos = A * Math.pow(t, 3) + B * Math.pow(t, 2) + C * t;
+    const vel = 3 * A * Math.pow(t, 2) + 2 * B * t + C;
+    const acc = 6 * A * t + 2 * B;
+
+    document.getElementById('calc-output').innerHTML = `
+      <strong>Position:</strong> x(t) = ${A}t³ + (${B})t² + (${C})t &rarr; at t=${t}s: <strong>${pos.toFixed(2)} m</strong><br>
+      <strong>1st Derivative (Velocity):</strong> v(t) = ${3*A}t² + (${2*B})t + ${C} &rarr; at t=${t}s: <strong>${vel.toFixed(2)} m/s</strong><br>
+      <strong>2nd Derivative (Acceleration):</strong> a(t) = ${6*A}t + (${2*B}) &rarr; at t=${t}s: <strong>${acc.toFixed(2)} m/s²</strong>
+    `;
+  }
+
+  // --- SECTION 5: KINEMATICS ---
+  function renderKinInputs() {
+    const m = document.getElementById('kin-missing').value;
+    const container = document.getElementById('kin-inputs');
+    const fields = {
+      x: [
+        { id: 'k-vi', label: 'Initial Velocity vᵢ (m/s)', val: 10 },
+        { id: 'k-a', label: 'Acceleration a (m/s²)', val: 4 },
+        { id: 'k-t', label: 'Time t (s)', val: 5 }
+      ],
+      vf: [
+        { id: 'k-vi', label: 'Initial Velocity vᵢ (m/s)', val: 8 },
+        { id: 'k-a', label: 'Acceleration a (m/s²)', val: 3 },
+        { id: 'k-t', label: 'Time t (s)', val: 4 }
+      ],
+      t: [
+        { id: 'k-vi', label: 'Initial Velocity vᵢ (m/s)', val: 10 },
+        { id: 'k-vf', label: 'Final Velocity v_f (m/s)', val: 30 },
+        { id: 'k-a', label: 'Acceleration a (m/s²)', val: 2 }
+      ],
+      a: [
+        { id: 'k-vi', label: 'Initial Velocity vᵢ (m/s)', val: 5 },
+        { id: 'k-vf', label: 'Final Velocity v_f (m/s)', val: 25 },
+        { id: 'k-t', label: 'Time t (s)', val: 10 }
+      ]
+    };
+
+    container.innerHTML = fields[m].map(f => `
+      <div>
+        <label>${f.label}:</label>
+        <input type="number" id="${f.id}" value="${f.val}" />
+      </div>
+    `).join('');
+  }
+
+  function solveKinematics() {
+    const m = document.getElementById('kin-missing').value;
+    const out = document.getElementById('kin-result');
+    if (m === 'x') {
+      const vi = +document.getElementById('k-vi').value;
+      const a = +document.getElementById('k-a').value;
+      const t = +document.getElementById('k-t').value;
+      const vf = vi + a * t;
+      out.innerHTML = `<strong>Formula:</strong> v_f = vᵢ + at = ${vi} + (${a})(${t}) = <strong>${vf.toFixed(2)} m/s</strong>`;
+    } else if (m === 'vf') {
+      const vi = +document.getElementById('k-vi').value;
+      const a = +document.getElementById('k-a').value;
+      const t = +document.getElementById('k-t').value;
+      const x = vi * t + 0.5 * a * t * t;
+      out.innerHTML = `<strong>Formula:</strong> x = vᵢt + ½at² = (${vi})(${t}) + 0.5(${a})(${t}²) = <strong>${x.toFixed(2)} m</strong>`;
+    } else if (m === 't') {
+      const vi = +document.getElementById('k-vi').value;
+      const vf = +document.getElementById('k-vf').value;
+      const a = +document.getElementById('k-a').value;
+      const x = (vf * vf - vi * vi) / (2 * a);
+      out.innerHTML = `<strong>Formula:</strong> x = (v_f² - vᵢ²) / 2a = (${vf}² - ${vi}²) / (2 × ${a}) = <strong>${x.toFixed(2)} m</strong>`;
+    } else if (m === 'a') {
+      const vi = +document.getElementById('k-vi').value;
+      const vf = +document.getElementById('k-vf').value;
+      const t = +document.getElementById('k-t').value;
+      const x = ((vi + vf) / 2) * t;
+      out.innerHTML = `<strong>Formula:</strong> x = ((vᵢ + v_f) / 2) × t = ((${vi} + ${vf}) / 2) × ${t} = <strong>${x.toFixed(2)} m</strong>`;
+    }
+  }
+
+  // --- SECTION 6: EXAM QUIZ ---
+  const quizData = [
+    {
+      q: "You walk 50 m North and then 50 m South back to your starting gate. What is your total displacement?",
+      opts: ["100 m", "50 m North", "0 m", "50 m South"],
+      ans: 2,
+      exp: "Displacement = final position minus initial position. Since you ended where you started, displacement is 0 m (even though distance is 100 m)."
+    },
+    {
+      q: "What does the slope of a secant line on a Position vs. Time graph represent?",
+      opts: ["Instantaneous acceleration", "Average velocity", "Total distance", "Net force"],
+      ans: 1,
+      exp: "Slope = rise/run = Δx / Δt, which is the definition of average velocity."
+    },
+    {
+      q: "A particle's position is given by x(t) = 3t² + 2t + 1. What is its velocity at t = 2 s?",
+      opts: ["17 m/s", "14 m/s", "6 m/s", "12 m/s"],
+      ans: 1,
+      exp: "Take the derivative: v(t) = dx/dt = 6t + 2. Plug in t = 2: 6(2) + 2 = 14 m/s."
+    },
+    {
+      q: "How do you find displacement from a Velocity vs. Time graph?",
+      opts: ["Find the slope of the line", "Read the y-intercept", "Calculate the area under the curve", "Divide velocity by time"],
+      ans: 2,
+      exp: "Integrating velocity over time gives displacement, which visually equals the signed area under the v-t graph."
+    },
+    {
+      q: "A car traveling at 20 m/s brakes uniformly at 4 m/s² until it stops. How long does it take to stop?",
+      opts: ["80 s", "4 s", "5 s", "16 s"],
+      ans: 2,
+      exp: "Using vf = vi + at: 0 = 20 + (-4)t → t = 20 / 4 = 5 seconds."
+    }
+  ];
+
+  let curQ = 0, score = 0;
+
+  function loadQuestion() {
+    const q = quizData[curQ];
+    document.getElementById('quiz-progress').textContent = `Question ${curQ + 1} of ${quizData.length} | Score: ${score}`;
+    document.getElementById('quiz-question').textContent = q.q;
+    document.getElementById('quiz-feedback').textContent = '';
+    document.getElementById('next-q-btn').style.display = 'none';
+
+    const optsDiv = document.getElementById('quiz-options');
+    optsDiv.innerHTML = '';
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.textContent = opt;
+      btn.onclick = () => checkAnswer(i, btn);
+      optsDiv.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(idx, btn) {
+    const q = quizData[curQ];
+    const buttons = document.querySelectorAll('.quiz-option');
+    buttons.forEach(b => b.disabled = true);
+
+    const fb = document.getElementById('quiz-feedback');
+    if (idx === q.ans) {
+      btn.classList.add('correct');
+      score++;
+      fb.textContent = "Correct! " + q.exp;
+      fb.style.color = '#22c55e';
+    } else {
+      btn.classList.add('wrong');
+      buttons[q.ans].classList.add('correct');
+      fb.textContent = "Not quite. " + q.exp;
+      fb.style.color = '#ef4444';
+    }
+    document.getElementById('next-q-btn').style.display = 'inline-block';
+  }
+
+  function nextQuestion() {
+    curQ++;
+    if (curQ < quizData.length) {
+      loadQuestion();
+    } else {
+      document.getElementById('quiz-question').textContent = `Quiz Complete! You scored ${score} out of ${quizData.length}.`;
+      document.getElementById('quiz-options').innerHTML = '';
+      document.getElementById('quiz-feedback').textContent = score === 5 ? "Perfect score! You're ready for Unit 1." : "Review any missed sections above and try again!";
+      document.getElementById('next-q-btn').textContent = 'Restart Quiz';
+      document.getElementById('next-q-btn').onclick = () => { curQ = 0; score = 0; document.getElementById('next-q-btn').textContent = 'Next Question'; document.getElementById('next-q-btn').onclick = nextQuestion; loadQuestion(); };
+    }
+  }
+
+  // Initialize everything on load
+  initSortGame();
+  drawVectorLab();
+  updateGraph();
+  updateCalculus();
+  renderKinInputs();
+  loadQuestion();
+</script>
+</body>
+</html>
